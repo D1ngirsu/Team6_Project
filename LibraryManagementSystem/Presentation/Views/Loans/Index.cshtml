@@ -1,0 +1,98 @@
+@model IEnumerable<LibraryManagementSystem.Business.Entities.Loan>
+
+@{
+    ViewData["Title"] = "Active Loans - FE-03";
+}
+
+<div class="container mt-4">
+    <h1>📚 Active Loans</h1>
+    <p class="lead">Feature FE-03: Book borrowing, returning, and renewal management</p>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    <div class="row mb-3">
+        <div class="col-md-12">
+            <a asp-action="Overdue" class="btn btn-danger">⚠️ View Overdue Loans</a>
+            <a asp-action="MemberHistory" class="btn btn-info">👤 Member History</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Book Title</th>
+                        <th>Member</th>
+                        <th>Borrow Date</th>
+                        <th>Due Date</th>
+                        <th>Status</th>
+                        <th>Renewals</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var loan in Model)
+                    {
+                        <tr class="@(loan.IsOverdue() ? "table-danger" : "")">
+                            <td>@loan.Book.Title</td>
+                            <td>
+                                @loan.MemberName<br>
+                                <small class="text-muted">@loan.MemberEmail</small>
+                            </td>
+                            <td>@loan.BorrowDate.ToShortDateString()</td>
+                            <td>
+                                @loan.DueDate.ToShortDateString()
+                                @if (loan.IsOverdue())
+                                {
+                                    <br><span class="badge bg-danger">@loan.GetDaysOverdue() days overdue</span>
+                                }
+                            </td>
+                            <td>
+                                @if (loan.Status == LibraryManagementSystem.Business.Entities.LoanStatus.Active)
+                                {
+                                    <span class="badge bg-success">Active</span>
+                                }
+                                else if (loan.Status == LibraryManagementSystem.Business.Entities.LoanStatus.Overdue)
+                                {
+                                    <span class="badge bg-danger">Overdue</span>
+                                }
+                            </td>
+                            <td>@loan.RenewalCount / @loan.MaxRenewals</td>
+                            <td>
+                                <a asp-action="Details" asp-route-id="@loan.Id" class="btn btn-sm btn-info">View</a>
+                                
+                                <form asp-action="Return" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@loan.Id" />
+                                    <button type="submit" class="btn btn-sm btn-success">Return</button>
+                                </form>
+
+                                @if (loan.CanRenew())
+                                {
+                                    <form asp-action="Renew" method="post" class="d-inline">
+                                        <input type="hidden" name="id" value="@loan.Id" />
+                                        <button type="submit" class="btn btn-sm btn-warning">Renew</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            @if (!Model.Any())
+            {
+                <div class="alert alert-info">
+                    No active loans at the moment.
+                </div>
+            }
+        </div>
+    </div>
+</div>

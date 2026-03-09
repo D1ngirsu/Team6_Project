@@ -1,0 +1,136 @@
+@model LibraryManagementSystem.Business.Entities.Book
+
+@{
+    ViewData["Title"] = "Book Details";
+}
+
+<div class="container mt-4">
+    <h1>📖 Book Details</h1>
+    <p class="lead">Feature FE-02: View detailed book information</p>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    <div class="card">
+        <div class="card-header">
+            <h3>@Model.Title</h3>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <dl class="row">
+                        <dt class="col-sm-4">Author:</dt>
+                        <dd class="col-sm-8">@Model.Author</dd>
+
+                        <dt class="col-sm-4">ISBN:</dt>
+                        <dd class="col-sm-8">@Model.ISBN</dd>
+
+                        <dt class="col-sm-4">Publisher:</dt>
+                        <dd class="col-sm-8">@Model.Publisher</dd>
+
+                        <dt class="col-sm-4">Year:</dt>
+                        <dd class="col-sm-8">@Model.PublicationYear</dd>
+
+                        <dt class="col-sm-4">Category:</dt>
+                        <dd class="col-sm-8"><span class="badge bg-info">@Model.Category</span></dd>
+                    </dl>
+                </div>
+                <div class="col-md-6">
+                    <dl class="row">
+                        <dt class="col-sm-5">Total Copies:</dt>
+                        <dd class="col-sm-7">@Model.TotalCopies</dd>
+
+                        <dt class="col-sm-5">Available Copies:</dt>
+                        <dd class="col-sm-7">@Model.AvailableCopies</dd>
+
+                        <dt class="col-sm-5">Status:</dt>
+                        <dd class="col-sm-7">
+                            @if (Model.IsAvailable())
+                            {
+                                <span class="badge bg-success">Available</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">@Model.Status</span>
+                            }
+                        </dd>
+
+                        <dt class="col-sm-5">Created:</dt>
+                        <dd class="col-sm-7">@Model.CreatedAt.ToShortDateString()</dd>
+
+                        <dt class="col-sm-5">Last Updated:</dt>
+                        <dd class="col-sm-7">@Model.UpdatedAt.ToShortDateString()</dd>
+                    </dl>
+                </div>
+            </div>
+
+            <div class="row mt-3">
+                <div class="col-12">
+                    <h5>Description:</h5>
+                    <p>@Model.Description</p>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer">
+            <a asp-action="Index" class="btn btn-secondary">← Back to List</a>
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">✏️ Edit</a>
+            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">🗑️ Delete</a>
+            
+            @if (Model.IsAvailable())
+            {
+                <a asp-controller="Loans" asp-action="Borrow" asp-route-bookId="@Model.Id" 
+                   class="btn btn-success">📚 Borrow This Book</a>
+            }
+
+            <!-- Librarian functions -->
+            <hr class="mt-3">
+            <h5>Librarian Functions (FE-04):</h5>
+            <form asp-action="MarkAsLost" method="post" class="d-inline">
+                <input type="hidden" name="id" value="@Model.Id" />
+                <button type="submit" class="btn btn-warning btn-sm" 
+                        onclick="return confirm('Mark this book as lost?');">
+                    ⚠️ Mark as Lost
+                </button>
+            </form>
+
+            <button type="button" class="btn btn-info btn-sm" data-bs-toggle="modal" data-bs-target="#inventoryModal">
+                📦 Update Inventory
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Inventory Update Modal -->
+<div class="modal fade" id="inventoryModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="UpdateInventory" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title">Update Inventory</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <div class="mb-3">
+                        <label class="form-label">Total Copies</label>
+                        <input type="number" name="totalCopies" class="form-control" value="@Model.TotalCopies" min="0" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Available Copies</label>
+                        <input type="number" name="availableCopies" class="form-control" value="@Model.AvailableCopies" min="0" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Update</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

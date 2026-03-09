@@ -1,0 +1,101 @@
+@model IEnumerable<LibraryManagementSystem.Business.Entities.Book>
+
+@{
+    ViewData["Title"] = "Book Catalog - FE-02 & FE-04";
+}
+
+<div class="container mt-4">
+    <h1>📚 Book Catalog</h1>
+    <p class="lead">Feature FE-02: Book searching and browsing | Feature FE-04: Library resource management</p>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    <div class="row mb-3">
+        <div class="col-md-12">
+            <a asp-action="Create" class="btn btn-primary mb-3">➕ Add New Book (Librarian)</a>
+        </div>
+    </div>
+
+    <!-- Search and Filter Section -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form asp-action="Index" method="get" class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">🔍 Search Books</label>
+                    <input type="text" name="searchTerm" class="form-control" 
+                           placeholder="Search by title, author, ISBN, or category..." 
+                           value="@ViewBag.SearchTerm">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">📑 Category Filter</label>
+                    <select name="category" class="form-select">
+                        <option value="">All Categories</option>
+                        @foreach (var cat in ViewBag.Categories as IEnumerable<string> ?? Enumerable.Empty<string>())
+                        {
+                            <option value="@cat" selected="@(cat == ViewBag.Category)">@cat</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">&nbsp;</label>
+                    <button type="submit" class="btn btn-primary w-100">Search</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Books List -->
+    <div class="row">
+        @foreach (var book in Model)
+        {
+            <div class="col-md-4 mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">@book.Title</h5>
+                        <h6 class="card-subtitle mb-2 text-muted">by @book.Author</h6>
+                        <p class="card-text">
+                            <small>
+                                <strong>ISBN:</strong> @book.ISBN<br>
+                                <strong>Publisher:</strong> @book.Publisher (@book.PublicationYear)<br>
+                                <strong>Category:</strong> <span class="badge bg-info">@book.Category</span><br>
+                                <strong>Status:</strong> 
+                                @if (book.IsAvailable())
+                                {
+                                    <span class="badge bg-success">Available (@book.AvailableCopies/@book.TotalCopies)</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">@book.Status</span>
+                                }
+                            </small>
+                        </p>
+                        <p class="card-text text-truncate">@book.Description</p>
+                    </div>
+                    <div class="card-footer">
+                        <a asp-action="Details" asp-route-id="@book.Id" class="btn btn-sm btn-info">View Details</a>
+                        <a asp-action="Edit" asp-route-id="@book.Id" class="btn btn-sm btn-warning">Edit</a>
+                        @if (book.IsAvailable())
+                        {
+                            <a asp-controller="Loans" asp-action="Borrow" asp-route-bookId="@book.Id" 
+                               class="btn btn-sm btn-success">Borrow</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            No books found. @(ViewBag.SearchTerm != null ? "Try a different search term." : "Add some books to get started!")
+        </div>
+    }
+</div>

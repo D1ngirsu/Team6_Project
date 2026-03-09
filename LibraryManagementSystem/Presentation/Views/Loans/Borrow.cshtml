@@ -1,0 +1,53 @@
+@{
+    ViewData["Title"] = "Borrow Book";
+    var book = ViewBag.Book as LibraryManagementSystem.Business.Entities.Book;
+}
+
+<div class="container mt-4">
+    <h1>📚 Borrow Book</h1>
+    <p class="lead">Feature FE-03: Book borrowing management</p>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h4>@book?.Title</h4>
+        </div>
+        <div class="card-body">
+            <p><strong>Author:</strong> @book?.Author</p>
+            <p><strong>ISBN:</strong> @book?.ISBN</p>
+            <p><strong>Available Copies:</strong> @book?.AvailableCopies / @book?.TotalCopies</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h5>Member Information</h5>
+        </div>
+        <div class="card-body">
+            <form asp-action="Borrow" method="post">
+                <input type="hidden" name="bookId" value="@book?.Id" />
+                
+                <div class="mb-3">
+                    <label for="memberName" class="form-label">👤 Member Name</label>
+                    <input type="text" id="memberName" name="memberName" class="form-control" required />
+                </div>
+
+                <div class="mb-3">
+                    <label for="memberEmail" class="form-label">📧 Member Email</label>
+                    <input type="email" id="memberEmail" name="memberEmail" class="form-control" required />
+                </div>
+
+                <div class="alert alert-info">
+                    <strong>ℹ️ Loan Information:</strong>
+                    <ul>
+                        <li>Loan period: 14 days</li>
+                        <li>Maximum renewals: 2</li>
+                        <li>Please return books on time to avoid overdue charges</li>
+                    </ul>
+                </div>
+
+                <button type="submit" class="btn btn-success">✅ Confirm Borrowing</button>
+                <a asp-controller="Books" asp-action="Details" asp-route-id="@book?.Id" class="btn btn-secondary">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>
